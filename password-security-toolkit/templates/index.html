@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Security Toolkit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>🔐 Password Security Toolkit</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <div class="card">
+        <h2>Generate Password</h2>
+        <form method="POST">
+            <input type="number" name="length" min="4" max="64" placeholder="Enter length (4–64)" required>
+            <button type="submit" name="generate">Generate</button>
+        </form>
+
+        {% if generated_password %}
+            <p class="result">{{ generated_password }}</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Check Password Strength</h2>
+        <form method="POST">
+            <input type="text" name="password" placeholder="Enter password" required>
+            <button type="submit" name="check">Check</button>
+        </form>
+
+        {% if score is not none %}
+            <p><strong>Score:</strong> {{ score }}/100 ({{ level }})</p>
+
+            <div class="meter">
+                <div class="meter-fill" id="meterFill" data-score="{{ score }}"></div>
+
+            </div>
+
+            <p><strong>Entropy:</strong> {{ entropy }} bits</p>
+
+            {% if feedback %}
+                <ul>
+                    {% for f in feedback %}
+                        <li>{{ f }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+
+
+<script>
+    const meter = document.getElementById("meterFill");
+    if (meter) {
+        const score = meter.getAttribute("data-score");
+        meter.style.width = score + "%";
+
+        // Change color dynamically
+        if (score < 40) {
+            meter.style.background = "#ef4444"; // red
+        } else if (score < 70) {
+            meter.style.background = "#facc15"; // yellow
+        } else {
+            meter.style.background = "#22c55e"; // green
+        }
+    }
+</script>
+
+</body>
+</html>
